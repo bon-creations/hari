@@ -8,6 +8,19 @@
 <meta name="apple-mobile-web-app-title" content="ボン鍼灸">
 <meta name="application-name" content="ボン鍼灸">
 <meta name="description" content="ツボをねらって鍼を刺す、ボンちゃんのブラウザゲーム。24のツボで遊べるよ。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ボンちゃんの寝違え大騒動">
+<meta property="og:title" content="ボンちゃんの寝違え大騒動">
+<meta property="og:description" content="ツボをねらって、鍼をプスッ！ ボンちゃんの鍼灸ミニゲーム。ブラウザで遊べる無料ゲームだよ。">
+<meta property="og:url" content="https://bon-creations.github.io/hari/">
+<meta property="og:image" content="https://bon-creations.github.io/hari/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ボンちゃんの寝違え大騒動">
+<meta name="twitter:description" content="ツボをねらって、鍼をプスッ！ ボンちゃんの鍼灸ミニゲーム。">
+<meta name="twitter:image" content="https://bon-creations.github.io/hari/ogp.jpg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -465,6 +478,24 @@ button{font-family:inherit;font-weight:800;touch-action:manipulation}
 .btn-calm.off{opacity:.55;position:relative}
 .btn-calm.off::after{content:"";position:absolute;left:20%;right:20%;top:50%;height:3px;background:var(--red,#b3261f);border-radius:2px;transform:rotate(-40deg)}
 body.calm .flash,body.calm .confetti{display:none!important}
+.dex-title{display:none;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:6px 16px;border-radius:999px;font-family:var(--mincho);font-size:17px;letter-spacing:.14em;color:var(--cn-red-d,#7e1713);background:linear-gradient(#fff6d8,#f3d98a);border:3px solid var(--cn-gold-d,#a97c1f);box-shadow:0 0 0 2px rgba(179,38,31,.2)}
+.dex-title.on{display:flex}
+.dex-title.master{color:#fff8df;background:linear-gradient(#d3432f,var(--cn-red-d,#7e1713));border-color:var(--cn-gold,#e0b44a);box-shadow:0 0 0 2px var(--cn-red-d,#7e1713),0 0 14px rgba(255,200,80,.6)}
+.dex-title i{font-style:normal;font-size:12px;letter-spacing:.06em;opacity:.85}
+.award{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(42,33,27,.78);opacity:0;visibility:hidden;transition:opacity .35s ease}
+.award.on{opacity:1;visibility:visible}
+.award-card{position:relative;width:100%;max-width:340px;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 16px 16px;text-align:center;background:#fffaf0;border:5px solid var(--cn-gold,#e0b44a);border-radius:16px;box-shadow:0 0 0 4px var(--cn-red-d,#7e1713),0 14px 30px rgba(0,0,0,.45)}
+.award.on .award-card{animation:awardPop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes awardPop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.award-kicker{margin:0;font-size:13px;font-weight:800;letter-spacing:.3em;text-indent:.3em;color:var(--cn-jade-d,#1d4a3d)}
+.award-img{width:min(46%,150px);height:auto;filter:drop-shadow(0 6px 6px rgba(78,47,25,.3))}
+.award.on .award-img{animation:hop .8s ease 2}
+.award-name{white-space:pre-line;margin:0;font-family:var(--mincho);font-size:clamp(24px,7.4vw,30px);line-height:1.25;letter-spacing:.08em;color:var(--cn-red-d,#7e1713);text-wrap:balance}
+.award-title{display:inline-block;margin:0;padding:6px 22px;font-family:var(--mincho);font-size:22px;letter-spacing:.2em;text-indent:.2em;color:#fff8df;background:linear-gradient(#d3432f,var(--cn-red-d,#7e1713));border:3px solid var(--cn-gold,#e0b44a);border-radius:8px;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.award-text{margin:0;font-size:15px;line-height:1.6;color:var(--cn-ink,#2a211b);text-wrap:balance}
+.award-card .btn{width:100%}
+.award-card .btn-sub{margin-top:0}
+body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
 .title-bubble{right:-8%;top:20%}
 .maker-note{margin:8px 0 0;font-size:12px;line-height:1.6;color:#7b5d46}
 .sns-links span{font-size:15px;font-weight:800}
@@ -679,6 +710,7 @@ body.calm .flash,body.calm .confetti{display:none!important}
     <div class="end-inner dex-inner">
       <h2 class="end-title credits-title">ツボ図鑑</h2>
       <p class="dex-count" id="dex-count"></p>
+      <p class="dex-title" id="dex-title"></p>
       <div class="dex-list" id="dex-list"></div>
       <p class="end-note dex-note">※ツボの話は昔からの言い伝えで、効果をたしかめるものではないよ。体の不調は、お医者さんや鍼灸院に相談してね。</p>
       <div class="end-buttons"><button class="btn btn-sub" id="btn-dex-back" type="button">タイトルへ戻る</button>
@@ -737,6 +769,17 @@ body.calm .flash,body.calm .confetti{display:none!important}
     </div>
   </section>
 
+  <div id="award" class="award" role="dialog" aria-modal="true" aria-labelledby="award-name" aria-hidden="true">
+    <div class="award-card">
+      <p class="award-kicker" id="award-kicker">おめでとう！</p>
+      <img class="award-img" data-img="images/clear.png" alt="大よろこびのボンちゃん" width="520" height="734">
+      <h2 class="award-name" id="award-name"></h2>
+      <p class="award-title" id="award-title"></p>
+      <p class="award-text" id="award-text"></p>
+      <a class="btn btn-share" id="award-share" href="#" target="_blank" rel="noopener noreferrer">X で自慢する</a>
+      <button class="btn btn-sub" id="award-close" type="button">とじる</button>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 </div>
@@ -760,6 +803,7 @@ function show(name) {
   if (name === 'game') { resizeCanvas(); }
   if (name === 'select') refreshSelect();
   if (name === 'dex') renderDex();
+  if (name === 'title' || name === 'clear' || name === 'over' || name === 'dex') setTimeout(maybeAward, 900);
 }
 function restartAnim(el, cls, ms) {
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
@@ -770,8 +814,9 @@ const TAU = Math.PI * 2;
 
 /* ============ 保存（この端末のブラウザだけに残る） ============ */
 const SAVE_KEY = 'bon-hari:v1';
-const SAVE = { se: true, bgm: true, help: false, diff: 'normal', best: {}, dex: {} };
+const SAVE = { se: true, bgm: true, help: false, diff: 'normal', best: {}, dex: {}, award: {} };
 try { const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (raw && typeof raw === 'object') Object.assign(SAVE, raw); } catch (e) {}
+if (!SAVE.award || typeof SAVE.award !== 'object') SAVE.award = {};
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
 /* ============ audio ============ */
@@ -951,7 +996,7 @@ $('#btn-reset').addEventListener('click', () => {
     return;
   }
   clearTimeout(resetTimer); resetTimer = 0; b.textContent = 'ベストと図鑑を消す'; b.classList.remove('arm');
-  SAVE.best = {}; SAVE.dex = {}; save(); renderDex(); toast('ベストと図鑑を消したよ');
+  SAVE.best = {}; SAVE.dex = {}; SAVE.award = {}; save(); renderDex(); toast('ベストと図鑑を消したよ');
 });
 $('#btn-select-back').addEventListener('click', () => { SFX.tap(); show('title'); });
 // コース：全部通し or 病状（お悩み）ごと
@@ -972,7 +1017,7 @@ $('#btn-credits-back').addEventListener('click', () => { SFX.tap(); show('title'
 /* 「セルフケアの方法」の外部リンク（公開できたら下のURLを入れる。空のあいだは「準備中」表示） */
 const SELFCARE_URL = 'https://note.com/irodori_akishima/n/nfe2fe4f4b766';
 const GAME_URL = 'https://bon-creations.github.io/hari/';
-const PORTFOLIO_URL = 'https://bon-creations.github.io/bon-museum/';   // 「ボンちゃんの小さな博物館」(他のゲーム) のURL。公開できたらここに入れる
+const PORTFOLIO_URL = 'https://bon-creations.github.io/museum/';   // 「ボンちゃんの小さな博物館」(他のゲーム) のURL。公開できたらここに入れる
 const toastEl = $('#toast');
 let toastTimer = 0;
 function toast(msg) {
@@ -1252,6 +1297,66 @@ function recordDex(st, perfect) {
   else if (perfect && !e.perfect) { e.perfect = true; msg = '「' + st.name + '」に大成功のハンコ！'; }
   if (msg) { save(); later(() => toast(msg), 900); }
 }
+
+/* ---- 図鑑コンプのごほうび ---- */
+// 全部のってる→「ツボ博士」 / 全部に大成功ハンコ→「ツボ名人」。出るのはそれぞれ1回だけ
+function dexStatus() {
+  let got = 0, stamps = 0;
+  STAGES.forEach(s => { const e = SAVE.dex[s.name]; if (e) { got++; if (e.perfect) stamps++; } });
+  return { got, stamps, n: STAGES.length };
+}
+function pendingAward() {
+  const a = dexStatus();
+  if (a.stamps === a.n && !SAVE.award.stamp) return 'stamp';
+  if (a.got === a.n && !SAVE.award.all) return 'all';
+  return '';
+}
+const AWARDS = {
+  all: { kicker: 'ZUKAN COMPLETE', name: 'ツボ図鑑\nコンプリート！', title: 'ツボ博士',
+    text: 'ぜんぶのツボが 図鑑にのったよ！\nボンちゃん「もう どこが痛くても まかせて〜！」',
+    share: n => '「ボンちゃんの寝違え大騒動」でツボ図鑑' + n + '個をコンプして、称号「ツボ博士」をもらったよ！\n#ボンちゃんの寝違え大騒動' },
+  stamp: { kicker: 'PERFECT MASTER', name: '全ツボ\n大成功！', title: 'ツボ名人',
+    text: n24 => '' , share: n => '「ボンちゃんの寝違え大騒動」で' + n + '個のツボ ぜんぶに大成功ハンコ！ 称号「ツボ名人」になったよ！\n#ボンちゃんの寝違え大騒動' }
+};
+AWARDS.stamp.text = '24個ぜんぶ ど真ん中！\nボンちゃん「あなたは もう、鍼灸の名人だよ〜！」';
+let awardOpen = false;
+function maybeAward() {
+  if (awardOpen || !['title', 'clear', 'over', 'dex'].includes(current)) return;
+  const k = pendingAward(); if (!k) return;
+  const a = AWARDS[k], st = dexStatus();
+  awardOpen = true;
+  $('#award-kicker').textContent = a.kicker;
+  $('#award-name').textContent = a.name;
+  $('#award-title').textContent = '称号「' + a.title + '」';
+  $('#award-text').textContent = a.text;
+  $('#award-text').style.whiteSpace = 'pre-line';
+  $('#award-share').href = shareHref(a.share(st.n));
+  SAVE.award.all = true; if (k === 'stamp') SAVE.award.stamp = true; save();
+  const box = $('#award'); box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+  if (!calm) { try { burstAward(); } catch (e) {} }
+  if (k === 'stamp') [784, 988, 1175, 1319, 1568, 1976, 2349].forEach((f, i) => tone(f, .3, 'triangle', .12, i * .09));
+  else [659, 784, 988, 1319].forEach((f, i) => tone(f, .26, 'triangle', .12, i * .1));
+  if (current === 'dex') renderDex();
+}
+function burstAward() {
+  const box = $('#award'), em = ['⭐', '✨', '🎉', '🌸', '💖'];
+  box.querySelectorAll('.award-conf').forEach(e => e.remove());
+  const wrap = document.createElement('div'); wrap.className = 'confetti award-conf'; wrap.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('i'); s.textContent = em[i % em.length];
+    s.style.left = (Math.random() * 96) + '%';
+    s.style.animationDuration = (3 + Math.random() * 3) + 's';
+    s.style.animationDelay = (-Math.random() * 4) + 's';
+    wrap.appendChild(s);
+  }
+  box.insertBefore(wrap, box.firstChild);
+}
+function closeAward() {
+  const box = $('#award'); box.classList.remove('on'); box.setAttribute('aria-hidden', 'true'); awardOpen = false;
+}
+$('#award-close').addEventListener('click', () => { SFX.tap(); closeAward(); });
+$('#award').addEventListener('click', (e) => { if (e.target === $('#award')) closeAward(); });
+$('#award-share').addEventListener('click', () => SFX.tap());
 function renderDex() {
   const box = $('#dex-list'); box.innerHTML = '';
   let got = 0, stamps = 0;
@@ -1276,6 +1381,9 @@ function renderDex() {
     });
   });
   $('#dex-count').textContent = STAGES.length + '個中 ' + got + '個あつめた  ／  大成功ハンコ ' + stamps + '個';
+  const tt = $('#dex-title'); tt.className = 'dex-title'; tt.textContent = '';
+  if (stamps === STAGES.length) { tt.className = 'dex-title on master'; tt.innerHTML = '称号 <span>ツボ名人</span><i>全ツボ大成功</i>'; }
+  else if (got === STAGES.length) { tt.className = 'dex-title on'; tt.innerHTML = '称号 <span>ツボ博士</span><i>図鑑コンプ</i>'; }
 }
 function startGame() {
   clearTimers();
@@ -1816,6 +1924,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 // 画面が裏に回ったら一時停止的にタイマー基準をリセット
 document.addEventListener('visibilitychange', () => { G.last = performance.now(); });
 
+setTimeout(maybeAward, 1500);
 })();
 </script>
 </body>
