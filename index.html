@@ -522,6 +522,8 @@ body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
 .who-pic img{max-height:82px;max-width:100%;width:auto;object-fit:contain}
 .who-card b{font-size:17px;font-weight:700}
 .unlock-note{display:none;margin:0;padding:8px 12px;max-width:340px;text-align:center;font-size:14px;line-height:1.5;font-weight:700;color:#5a3a22;background:#fff3c8;border:2px solid var(--gold);border-radius:12px}
+.who-card small{display:block;font-size:11px;font-weight:700;color:#6a5a3c;line-height:1.3}
+.who-card .who-pic{height:48px}.who-card .who-pic img{max-height:48px}
 </style>
 </head>
 <body>
@@ -716,7 +718,7 @@ body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
         <li><span class="hs-no">2</span><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#f9d7b6" stroke="#7a4b2a" stroke-width="3"/><path d="M12 54C26 20 54 20 68 54" fill="none" stroke="rgba(122,75,42,.5)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><g transform="rotate(14 24 36)"><rect x="22" y="8" width="5" height="12" rx="2" fill="#e0b44a" stroke="#7a4b2a" stroke-width="1.5"/><path d="M23 20h3l-1.5 22z" fill="#cfd6da" stroke="#555" stroke-width="1.2"/></g></svg><p><b>鍼がゆらゆら動く</b><br>円・横ゆれ・8の字。毎回ちがう動きだよ。</p></li>
         <li><span class="hs-no">3</span><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#f9d7b6" stroke="#7a4b2a" stroke-width="3"/><circle cx="40" cy="44" r="16" fill="rgba(216,54,47,.2)" stroke="#d8362f" stroke-width="3"/><circle cx="40" cy="44" r="6" fill="#ffd23f" stroke="#c98a00" stroke-width="2"/><g transform="rotate(12 40 44)"><rect x="37.5" y="10" width="5" height="13" rx="2" fill="#e0b44a" stroke="#7a4b2a" stroke-width="1.5"/><path d="M38 23h4l-2 21z" fill="#cfd6da" stroke="#555" stroke-width="1.2"/></g></svg><p><b>ツボの上で「止める！」</b><br>画面をタップでもOK。ど真ん中なら<b>大成功</b>！</p></li>
       </ol>
-      <p class="help-rule">ミスは3回まで。お悩みを1つ解決するとハートが1つ回復するよ。</p>
+      <p class="help-rule">ミスは3回まで。お悩みを1つ解決するとハートが1つ回復するよ。（ボンによって、回数がかわることもあるよ）</p>
       <div class="end-buttons"><button class="btn btn-main" id="btn-help-ok" type="button">わかった！</button></div>
     </div>
   </section>
@@ -832,11 +834,17 @@ const TAU = Math.PI * 2;
 
 /* ============ 保存（この端末のブラウザだけに残る） ============ */
 const SAVE_KEY = 'bon-hari:v1';
-const SAVE = { se: true, bgm: true, help: false, diff: 'normal', best: {}, dex: {}, award: {}, who: 'saku', unlocked: false };
+const SAVE = { se: true, bgm: true, help: false, diff: 'normal', p: {}, who: 'saku', unlocked: false };
 try { const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (raw && typeof raw === 'object') Object.assign(SAVE, raw); } catch (e) {}
-if (!SAVE.award || typeof SAVE.award !== 'object') SAVE.award = {};
+if (!SAVE.p || typeof SAVE.p !== 'object') SAVE.p = {};
+// ボンごとの記録（ベスト・図鑑・ごほうび）。これまでの共通の記録は、さくしゃボンの記録としてひきつぐ
+if (SAVE.best || SAVE.dex || SAVE.award) {
+  if (!SAVE.p.saku) SAVE.p.saku = { best: SAVE.best || {}, dex: SAVE.dex || {}, award: SAVE.award || {} };
+  delete SAVE.best; delete SAVE.dex; delete SAVE.award;
+}
 // これまでにクリアしたことがある人は、はじめから他のボンも使える
-if (!SAVE.unlocked && Object.keys(SAVE.best || {}).some(k => SAVE.best[k] && SAVE.best[k].rank)) SAVE.unlocked = true;
+if (!SAVE.unlocked && Object.keys(SAVE.p).some(id => { const b = (SAVE.p[id] && SAVE.p[id].best) || {}; return Object.keys(b).some(k => b[k] && b[k].rank); })) SAVE.unlocked = true;
+function P(id) { id = id || HERO.id; return SAVE.p[id] || (SAVE.p[id] = { best: {}, dex: {}, award: {} }); }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
 /* ============ audio ============ */
@@ -1008,15 +1016,16 @@ $('#btn-help-ok').addEventListener('click', () => { SAVE.help = true; save(); SF
 $('#btn-dex').addEventListener('click', () => { SFX.tap(); show('dex'); });
 $('#btn-dex-back').addEventListener('click', () => { SFX.tap(); show('title'); });
 let resetTimer = 0;
+function setResetLabel() { const b = $('#btn-reset'); if (b && !resetTimer) b.textContent = HERO.name + 'の ベストと図鑑を消す'; }
 $('#btn-reset').addEventListener('click', () => {
   const b = $('#btn-reset');
   if (!resetTimer) {
     b.textContent = 'ほんとうに消す？ もう一度タップ'; b.classList.add('arm');
-    resetTimer = setTimeout(() => { resetTimer = 0; b.textContent = 'ベストと図鑑を消す'; b.classList.remove('arm'); }, 4000);
+    resetTimer = setTimeout(() => { resetTimer = 0; setResetLabel(); b.classList.remove('arm'); }, 4000);
     return;
   }
-  clearTimeout(resetTimer); resetTimer = 0; b.textContent = 'ベストと図鑑を消す'; b.classList.remove('arm');
-  SAVE.best = {}; SAVE.dex = {}; SAVE.award = {}; save(); renderDex(); toast('ベストと図鑑を消したよ');
+  clearTimeout(resetTimer); resetTimer = 0; setResetLabel(); b.classList.remove('arm');
+  SAVE.p[HERO.id] = { best: {}, dex: {}, award: {} }; save(); renderDex(); toast(HERO.name + 'のベストと図鑑を消したよ');
 });
 $('#btn-select-back').addEventListener('click', () => { SFX.tap(); show('title'); });
 // コース：全部通し or 病状（お悩み）ごと
@@ -1132,24 +1141,24 @@ const S = 320;            // canvas logical size
 const CX = S / 2, CY = S / 2;
 const R = 122;            // orbit radius
 const NEEDLE_LEN = 84;    // sprite length (tip at orbit)
-const MAX_MISS = 3;
+const maxMiss = () => HERO.t.hearts;
 const CHAPTERS = [
   { name: '首の寝違え',     body: '首',       line: 'いたた……首が回らないよぉ〜',       img: IMG["images/bon1.png"],
-    win: 'ボーン……首が、らくになったぁ〜！', ochi: '首がらくになった帰り道。ねむボンが、まくらをだいて、ふらふらやってきた。「ボ〜ン……ぼくのまくら、かしてあげる……ふわぁ」と言ったきり、そのままうとうと。' },
+    win: 'ボーン……首が、らくになったぁ〜！', ochi: '首がらくになった帰り道。原っぱでは、ねむボンが、まくらをだいて、ふらふら歩いていた。「ボ〜ン……ここで、ひとねむり……ふわぁ」と言ったきり、ころんと、お昼ねのはじまり。さくしゃボンは、遠くから、そっと見まもった。' },
   { name: '腰のだるさ',     body: '腰',       line: 'いたた……腰が、おもたい……',       img: IMG["images/waist.png"],
-    win: '腰が、かるいボン〜！', ochi: '腰がかるくて、つい、スキップ。おこボンに見つかった。「ちょっと！ また、ぎっくりやっても知らないわよ！」' },
+    win: '腰が、かるいボン〜！', ochi: '腰がかるくて、つい、スキップ。町のほうから、おこボンの声が聞こえてきた。「ちょっと、まちなさいよ〜！ ころんでも知らないわよ！」……聞いているだけで、にぎやかな気分になる。' },
   { name: '足のむくみ',     body: '足',       line: 'ううっ……足が、ぱんぱん……',       img: IMG["images/legs.png"],
-    win: '足が、すっきり〜！', ochi: 'むくみがとれて、くつがゆるゆる。にこボンが、ウインクしてくれた。「ダンスでぬげないように、気をつけてね♪」' },
+    win: '足が、すっきり〜！', ochi: 'むくみがとれて、くつがゆるゆる。広場では、にこボンが、ダンスのれんしゅう中。くるりとまわって、ウインクが、きらり。「ステップ、ばっちり♪ わたし、あしたも おどっちゃうよ〜！」' },
   { name: '目と頭のつかれ', body: '目と頭',   line: '目がしょぼしょぼ……頭もぼんやり……', img: IMG["images/eyes.png"],
-    win: '目が、ぱっちり〜！', ochi: 'よく見えすぎて、部屋のすみのほこりまで見えてしまった。てれボンが、まっかな顔でほうきを持ってきた。「あ、あの……おそうじ、てつだいます……！」' },
+    win: '目が、ぱっちり〜！', ochi: 'よく見えすぎて、部屋のすみのほこりまで見えてしまった。ふと窓の外を見ると、てれボンが、まっかな顔で、ほうきをにぎっていた。「あ、あの……おそうじ、がんばります……！ 私、がんばります……！」' },
   { name: '手と腕のつかれ', body: '手と腕',   line: 'キーボードをうつ手が、だるいよぉ……', img: IMG["images/bon1.png"],
-    win: '手が、かるいボン〜！', ochi: '手がかるくなって、キーボードもすいすい。となりの部屋から、ひょえボンのピアノが聞こえてきた。「ボンのピアノ、聞いていって……くれる？」' },
+    win: '手が、かるいボン〜！', ochi: '手がかるくなって、キーボードもすいすい。どこかの窓から、ひょえボンのピアノが、ぽろん、ぽろんと聞こえてきた。耳をすますと、手のつかれまで、ほどけていくみたい。' },
   { name: 'おなかの不調',   body: 'おなか',   line: 'おなかが、ゴロゴロ……',             img: IMG["images/waist.png"],
-    win: 'おなか、すっきり〜！', ochi: 'おなかがおちついたら、こんどは、ぐぅ〜。もぐボンが、ぞうすいを運んできた。「あわわ〜、ちょうどよかった〜。うち、つくったの〜」' },
+    win: 'おなか、すっきり〜！', ochi: 'おなかがおちついたら、こんどは、ぐぅ〜。風にのって、ぞうすいのいいにおい。町では、もぐボンが、「あわわ〜、できたよ〜」と、おなべをかかえて、とことこ走っていた。' },
   { name: 'ズキズキ頭痛',   body: '頭',       line: '頭が、ズキズキ……',                 img: IMG["images/eyes.png"],
-    win: '頭が、すっきり〜！', ochi: 'ズキズキが消えて、頭がふわふわ。にじボンが、柿をさしだした。「ふむ、考えすぎであろう。これでも食べて休むのだぞ、館長どの」' },
+    win: '頭が、すっきり〜！', ochi: 'ズキズキが消えて、頭がふわふわ。遠くのえんがわで、にじボンが、柿をかじっていた。「ふむ、うまい柿であるな。わっはっは」……のんびりした笑い声が、風にのってきた。' },
   { name: '足の冷え',       body: '足',       line: '足が、つめたい……ボン〜',           img: IMG["images/legs.png"],
-    win: '足が、ぽかぽか〜！', ochi: '足がぽかぽかになった帰り道。ゆげボンが、番台から手をふった。「あったまったかい？ ついでに、にじのゆで、ひとっぷろ浴びてきな！」' }
+    win: '足が、ぽかぽか〜！', ochi: '足がぽかぽかになった帰り道。にじのゆの煙突から、白い湯気が、もくもく。番台のゆげボンが、帰るお客さんに、「あったまったかい？ また来なよ！」と手をふっていた。' }
 ];
 // ch = CHAPTERS の番号 / part = 体の絵 / px,py = ツボの位置 / speed = 鍼の動く速さ / hr = ツボの半径(px) / wobble = 速さの揺らぎ
 const STAGES = [
@@ -1411,6 +1420,19 @@ const HERO_DATA = {
     awardAll: 'うむ！ これで、ツボの展示も、できるではないか！', awardStamp: 'わっはっは！ 我輩は、ツボの名人であるぞ！' }
 };
 let HERO = HERO_DATA.saku;
+// ボンごとのトクセイ：spd=鍼の速さ hr=ツボの大きさ pz=大成功の広さ hearts=♥の数 wob=鍼のゆれ cb=コンボの加点 heal=ひと休みで回復する♥ free=ノーカウントのミス
+const TRAIT_BASE = { spd: 1, hr: 1, pz: .4, hearts: 3, wob: 1, cb: 20, heal: 1, free: 0 };
+const TRAITS = {
+  saku: { name: 'バランスがた', desc: 'くせのない、ふつうの鍼だよ。' },
+  oko:  { name: 'せっかち', desc: '鍼がはやい。そのかわり、ツボが少し大きいよ。', spd: 1.15, hr: 1.15 },
+  niko: { name: 'ノリノリ', desc: 'つづけて成功するほど、点がぐんとのびるよ。そのかわり、鍼が少しゆれるよ。', cb: 50, wob: 1.3 },
+  hyoe: { name: 'のびのび', desc: '♥が1つ多いよ。そのかわり、大成功が少しむずかしいよ。', hearts: 4, pz: .32 },
+  mogu: { name: 'ぷるぷる', desc: 'ツボが大きいよ。そのかわり、鍼がぷるぷるゆれるよ。', hr: 1.2, wob: 1.6 },
+  nemu: { name: 'ねむねむ', desc: '鍼がゆっくり。ひと休みで♥が2つもどるよ。そのかわり、ツボが少し小さいよ。', spd: .8, heal: 2, hr: .9 },
+  tere: { name: 'どきどき', desc: '♥は2つだけ。そのかわり、ツボが大きくて、大成功も出やすいよ。', hearts: 2, hr: 1.3, pz: .5 },
+  niji: { name: 'ひと呼吸', desc: 'さいしょのミスは、ノーカウント。そのかわり、鍼が少しはやいよ。', free: 1, spd: 1.1 }
+};
+Object.keys(HERO_DATA).forEach(id => { HERO_DATA[id].t = Object.assign({}, TRAIT_BASE, TRAITS[id]); HERO_DATA[id].trait = TRAITS[id]; });
 const BASE_CH = CHAPTERS.map(c => ({ line: c.line, win: c.win, ochi: c.ochi, img: c.img }));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 function heroThumb(h) { return h.art ? IMG[h.art.hurt] : IMG['images/clear.png']; }
@@ -1428,7 +1450,7 @@ function applyHero(id) {
   $('#award-img').src = clr; $('#award-img').alt = '大よろこびの' + HERO.name;
   $('#over-bon').alt = 'ぐったりした' + HERO.name;
   el.gameBon.alt = HERO.name;
-  refreshWho();
+  refreshWho(); setResetLabel();
 }
 function refreshWho() {
   const b = $('#btn-who'); if (!b) return;
@@ -1436,14 +1458,15 @@ function refreshWho() {
   $('#who-now-img').src = heroThumb(HERO);
   b.disabled = !SAVE.unlocked;
   $('#who-now-go').textContent = SAVE.unlocked ? 'かえる ▶' : '🔒';
-  $('#who-lock').textContent = SAVE.unlocked ? '' : 'ほかのボンは、どれか1コースをクリアすると、えらべるようになるよ';
+  $('#who-lock').textContent = SAVE.unlocked ? 'トクセイ「' + HERO.trait.name + '」：' + HERO.trait.desc : 'ほかのボンは、どれか1コースをクリアすると、えらべるようになるよ';
 }
 function renderWho() {
   const g = $('#who-grid'); g.innerHTML = '';
   WHO_ORDER.forEach(id => {
     const h = HERO_DATA[id], c = document.createElement('button');
     c.type = 'button'; c.className = 'who-card' + (h === HERO ? ' on' : ''); c.style.setProperty('--wc', h.color);
-    c.innerHTML = '<span class="who-pic"><img alt="" src="' + heroThumb(h) + '"></span><b>' + h.name + '</b>';
+    const ds = dexStatus(id), mark = ds.stamps === ds.n ? ' 👑' : ds.got === ds.n ? ' 🏅' : '';
+    c.innerHTML = '<span class="who-pic"><img alt="" src="' + heroThumb(h) + '"></span><b>' + h.name + '</b><small>「' + h.trait.name + '」</small><small>図鑑 ' + ds.got + '/' + ds.n + mark + '</small>';
     c.addEventListener('click', () => { SFX.tap(); applyHero(id); show('select'); });
     g.appendChild(c);
   });
@@ -1472,7 +1495,7 @@ window.addEventListener('orientationchange', () => setTimeout(() => { if (curren
 
 function renderHearts() {
   let h = '';
-  for (let i = 0; i < MAX_MISS; i++) h += i < MAX_MISS - G.miss ? '♥' : '<span class="lost">♥</span>';
+  for (let i = 0; i < maxMiss(); i++) h += i < maxMiss() - G.miss ? '♥' : '<span class="lost">♥</span>';
   el.hearts.innerHTML = h;
 }
 function renderHud() {
@@ -1518,11 +1541,11 @@ const RANK_ORDER = ['S', 'A', 'B', 'C'];
 function courseKey() { return RANGE.chap < 0 ? 'all' : String(RANGE.chap); }
 function courseName() { return RANGE.chap < 0 ? 'ぜんぶのお悩み' : CHAPTERS[RANGE.chap].name; }
 function recordBest(score, rank) {
-  const k = courseKey(), b = SAVE.best[k] || { score: 0, rank: null };
+  const k = courseKey(), b = P().best[k] || { score: 0, rank: null };
   const prev = b.score;
   if (score > b.score) b.score = score;
   if (rank && (!b.rank || RANK_ORDER.indexOf(rank) < RANK_ORDER.indexOf(b.rank))) b.rank = rank;
-  SAVE.best[k] = b; save();
+  P().best[k] = b; save();
   return { isNew: score > prev && prev > 0, first: prev === 0 && score > 0, best: b, prev };
 }
 function bestText(r) {
@@ -1532,7 +1555,7 @@ function bestText(r) {
   return 'ベスト：' + (r.best.rank ? r.best.rank + ' ・ ' : '') + r.best.score + '点';
 }
 function setBestTag(elm, key) {
-  const b = SAVE.best[key];
+  const b = P().best[key];
   elm.textContent = b && b.score > 0 ? 'ベスト ' + (b.rank || '－') + ' ' + b.score : '';
 }
 function refreshSelect() {
@@ -1580,31 +1603,32 @@ const DEX_TEXT = {
   '太谿': '内くるぶしの、うしろのくぼみ。足の冷えや、体のだるさで使われるツボだよ。'
 };
 function recordDex(st, perfect) {
-  const e = SAVE.dex[st.name]; let msg = '';
-  if (!e) { SAVE.dex[st.name] = { perfect: !!perfect }; msg = '図鑑に「' + st.name + '」がのったよ！' + (perfect ? ' 大成功のハンコもゲット！' : ''); }
+  const e = P().dex[st.name]; let msg = '';
+  if (!e) { P().dex[st.name] = { perfect: !!perfect }; msg = '図鑑に「' + st.name + '」がのったよ！' + (perfect ? ' 大成功のハンコもゲット！' : ''); }
   else if (perfect && !e.perfect) { e.perfect = true; msg = '「' + st.name + '」に大成功のハンコ！'; }
   if (msg) { save(); later(() => toast(msg), 900); }
 }
 
 /* ---- 図鑑コンプのごほうび ---- */
 // 全部のってる→「ツボ博士」 / 全部に大成功ハンコ→「ツボ名人」。出るのはそれぞれ1回だけ
-function dexStatus() {
+function dexStatus(id) {
   let got = 0, stamps = 0;
-  STAGES.forEach(s => { const e = SAVE.dex[s.name]; if (e) { got++; if (e.perfect) stamps++; } });
+  const d = (SAVE.p[id || HERO.id] || {}).dex || {};
+  STAGES.forEach(s => { const e = d[s.name]; if (e) { got++; if (e.perfect) stamps++; } });
   return { got, stamps, n: STAGES.length };
 }
 function pendingAward() {
   const a = dexStatus();
-  if (a.stamps === a.n && !SAVE.award.stamp) return 'stamp';
-  if (a.got === a.n && !SAVE.award.all) return 'all';
+  if (a.stamps === a.n && !P().award.stamp) return 'stamp';
+  if (a.got === a.n && !P().award.all) return 'all';
   return '';
 }
 const AWARDS = {
   all: { kicker: 'ZUKAN COMPLETE', name: 'ツボ図鑑\nコンプリート！', title: 'ツボ博士',
     text: 'ぜんぶのツボが、図鑑にのったよ！\nさくしゃボン「これで、どこがいたくても、ツボはばっちり。ボン！」',
-    share: n => '「ボンちゃんの寝違え大騒動」でツボ図鑑' + n + '個をコンプして、称号「ツボ博士」をもらったよ！\n#ボンちゃんの寝違え大騒動' },
+    share: n => '「ボンちゃんの寝違え大騒動」で' + HERO.name + 'がツボ図鑑' + n + '個をコンプして、称号「ツボ博士」をもらったよ！\n#ボンちゃんの寝違え大騒動' },
   stamp: { kicker: 'PERFECT MASTER', name: '全ツボ\n大成功！', title: 'ツボ名人',
-    text: n24 => '' , share: n => '「ボンちゃんの寝違え大騒動」で' + n + '個のツボ ぜんぶに大成功ハンコ！ 称号「ツボ名人」になったよ！\n#ボンちゃんの寝違え大騒動' }
+    text: n24 => '' , share: n => '「ボンちゃんの寝違え大騒動」で' + HERO.name + 'が' + n + '個のツボ ぜんぶに大成功ハンコ！ 称号「ツボ名人」になったよ！\n#ボンちゃんの寝違え大騒動' }
 };
 AWARDS.stamp.text = '24個ぜんぶ、ど真ん中！\nさくしゃボン「ツボの名人に、なれたかも……！」';
 let awardOpen = false;
@@ -1619,7 +1643,7 @@ function maybeAward() {
   $('#award-text').textContent = k === 'all' ? 'ぜんぶのツボが、図鑑にのったよ！\n' + HERO.name + '「' + HERO.awardAll + '」' : '24個ぜんぶ、ど真ん中！\n' + HERO.name + '「' + HERO.awardStamp + '」';
   $('#award-text').style.whiteSpace = 'pre-line';
   $('#award-share').href = shareHref(a.share(st.n));
-  SAVE.award.all = true; if (k === 'stamp') SAVE.award.stamp = true; save();
+  P().award.all = true; if (k === 'stamp') P().award.stamp = true; save();
   const box = $('#award'); box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
   if (!calm) { try { burstAward(); } catch (e) {} }
   if (k === 'stamp') [784, 988, 1175, 1319, 1568, 1976, 2349].forEach((f, i) => tone(f, .3, 'triangle', .12, i * .09));
@@ -1651,7 +1675,7 @@ function renderDex() {
   CHAPTERS.forEach((c, ci) => {
     const h = document.createElement('h3'); h.className = 'dex-ch'; h.textContent = c.name; box.appendChild(h);
     STAGES.filter(s => s.ch === ci).forEach(st => {
-      const e = SAVE.dex[st.name];
+      const e = P().dex[st.name];
       const b = document.createElement('button'); b.type = 'button'; b.className = 'dex-card' + (e ? ' got' : ' lock');
       if (e) {
         got++; if (e.perfect) stamps++;
@@ -1668,7 +1692,7 @@ function renderDex() {
       box.appendChild(b);
     });
   });
-  $('#dex-count').textContent = STAGES.length + '個中 ' + got + '個あつめた  ／  大成功ハンコ ' + stamps + '個';
+  $('#dex-count').textContent = HERO.name + 'の図鑑  ' + STAGES.length + '個中 ' + got + '個あつめた  ／  大成功ハンコ ' + stamps + '個';
   const tt = $('#dex-title'); tt.className = 'dex-title'; tt.textContent = '';
   if (stamps === STAGES.length) { tt.className = 'dex-title on master'; tt.innerHTML = '称号 <span>ツボ名人</span><i>全ツボ大成功</i>'; }
   else if (got === STAGES.length) { tt.className = 'dex-title on'; tt.innerHTML = '称号 <span>ツボ博士</span><i>図鑑コンプ</i>'; }
@@ -1676,7 +1700,7 @@ function renderDex() {
 function startGame() {
   clearTimers();
   $('#chapter-card').classList.remove('on');
-  G.stage = RANGE.from; G.score = 0; G.miss = 0; G.perfect = 0; G.good = 0; G.combo = 0; G.pcombo = 0; G.parts = []; G.result = null; G.trail = [];
+  G.stage = RANGE.from; G.score = 0; G.miss = 0; G.free = HERO.t.free; G.perfect = 0; G.good = 0; G.combo = 0; G.pcombo = 0; G.parts = []; G.result = null; G.trail = [];
   show('game');
   renderHud();
   beginStage(RANGE.from);
@@ -1770,7 +1794,7 @@ function sp(st) {
 }
 function currentSpeed(st) {
   const p = sp(st);
-  return p.speed * diff().speed * (1 + p.wobble * Math.sin(G.t * 2.1));
+  return p.speed * diff().speed * HERO.t.spd * (1 + p.wobble * HERO.t.wob * Math.sin(G.t * 2.1));
 }
 
 function stopNeedle() {
@@ -1785,12 +1809,13 @@ function stopNeedle() {
   const d = Math.hypot(px - tx, py - ty);               // 鍼先とツボ中心の距離
   G.stabT = G.clock;
   let kind;
-  const hr = sp(st).hr * diff().hr;
-  if (d <= hr * 0.4) kind = 'perfect'; else if (d <= hr) kind = 'good'; else kind = 'miss';
+  const hr = sp(st).hr * diff().hr * HERO.t.hr;
+  if (d <= hr * HERO.t.pz) kind = 'perfect'; else if (d <= hr) kind = 'good'; else kind = 'miss';
   G.result = { kind, d, px, py };
 
   if (kind === 'miss') {
-    G.miss++; G.combo = 0; G.pcombo = 0;
+    if (G.free > 0) { G.free--; later(() => toast('ひと呼吸……ミスは ノーカウント！'), 500); } else G.miss++;
+    G.combo = 0; G.pcombo = 0;
     renderHud();
     popup('はずれ…', 'bad'); flash('red'); if (!calm) restartAnim(el.screen, 'shake', 460);
     fxBon('fx-miss', 600); emote('💦');
@@ -1800,7 +1825,7 @@ function stopNeedle() {
   } else {
     G.combo++;
     let pts = kind === 'perfect' ? 300 : 100 + Math.round((1 - d / hr) * 100);
-    pts += (G.combo - 1) * 20;
+    pts += (G.combo - 1) * HERO.t.cb;
     if (kind === 'good') G.good++;
     if (kind === 'perfect') { G.perfect++; G.pcombo++; if (G.pcombo >= 2) pts += Math.min(300, 100 * (G.pcombo - 1)); } else G.pcombo = 0;
     pts = Math.round(pts * diff().score);
@@ -1825,17 +1850,18 @@ function stopNeedle() {
     later(() => { if (G.state === 'result') say('せんせい', ['おみごと〜！', 'いい鍼ですね〜', 'その調子、その調子〜'][Math.floor(Math.random() * 3)], false); }, 800);
   } else { restartAnim(docWrap, 'fx-in', 600); }
   later(() => {
-    if (G.miss >= MAX_MISS) return endGame(false);
+    if (G.miss >= maxMiss()) return endGame(false);
     if (kind !== 'miss') {
       if (G.stage >= RANGE.to) return endGame(true);
       const next = G.stage + 1;
       if (STAGES[next].ch !== STAGES[G.stage].ch) {
         // お悩みをひとつ解決：ひと休みでハートが1つもどる
         let msg = CHAPTERS[STAGES[G.stage].ch].name + '、すっかりほぐれましたよ〜！';
-        if (G.miss > 0) { G.miss--; renderHud(); msg += 'ひと休みで ♥が 1つ もどりました'; popup('♥ かいふく', 'good'); }
+        let healed = 0; while (healed < HERO.t.heal && G.miss > 0) { G.miss--; healed++; }
+        if (healed) { renderHud(); msg += 'ひと休みで ♥が ' + healed + 'つ もどりました'; popup('♥ かいふく', 'good'); }
         say('せんせい', msg, false);
         $('#chapter-text').textContent = CHAPTERS[STAGES[G.stage].ch].name + '、すっかりほぐれましたよ〜！';
-        $('#chapter-sub').textContent = G.miss < MAX_MISS && msg.indexOf('♥') >= 0 ? 'ひと休みで ♥が 1つ もどりました' : '';
+        $('#chapter-sub').textContent = healed ? 'ひと休みで ♥が ' + healed + 'つ もどりました' : '';
         $('#chapter-card').classList.add('on');
         later(() => { $('#chapter-card').classList.remove('on'); beginStage(next); }, 2400);
       } else {
@@ -1866,7 +1892,7 @@ function endGame(win) {
     $('#clear-ochi').textContent = ch ? ch.ochi : HERO.allOchi;
     const firstClear = !SAVE.unlocked; if (firstClear) { SAVE.unlocked = true; save(); refreshWho(); }
     $('#unlock-note').style.display = firstClear ? 'block' : 'none';
-    $('#share-clear').href = shareHref('「ボンちゃんの寝違え大騒動」で' + courseName() + 'をクリア！ ランク' + r[0] + '（' + sc + '点・' + diff().label + '）\n#ボンちゃんの寝違え大騒動');
+    $('#share-clear').href = shareHref('「ボンちゃんの寝違え大騒動」で' + HERO.name + 'が' + courseName() + 'をクリア！ ランク' + r[0] + '（' + sc + '点・' + diff().label + '）\n#ボンちゃんの寝違え大騒動');
     makeConfetti();
     later(() => show('clear'), 300);
   } else {
@@ -1877,7 +1903,7 @@ function endGame(win) {
     $('#over-score').textContent = G.score;
     const brO = recordBest(G.score, null);
     $('#over-best').textContent = bestText(brO);
-    $('#share-over').href = shareHref('「ボンちゃんの寝違え大騒動」で' + courseName() + 'に挑戦！ ' + (G.stage - RANGE.from) + '/' + (RANGE.to - RANGE.from + 1) + '個のツボまで届いたよ（' + G.score + '点・' + diff().label + '）\n#ボンちゃんの寝違え大騒動');
+    $('#share-over').href = shareHref('「ボンちゃんの寝違え大騒動」で' + HERO.name + 'が' + courseName() + 'に挑戦！ ' + (G.stage - RANGE.from) + '/' + (RANGE.to - RANGE.from + 1) + '個のツボまで届いたよ（' + G.score + '点・' + diff().label + '）\n#ボンちゃんの寝違え大騒動');
     $('#over-stage').textContent = (G.stage - RANGE.from) + ' / ' + (RANGE.to - RANGE.from + 1);
     later(() => show('over'), 300);
   }
@@ -2110,10 +2136,10 @@ function draw() {
   // ツボ
   const tx = st.px, ty = st.py;
   const pulse = 1 + 0.08 * Math.sin(G.clock * 6);
-  const hrD = sp(st).hr * diff().hr;
+  const hrD = sp(st).hr * diff().hr * HERO.t.hr;
   ctx.beginPath(); ctx.arc(tx, ty, hrD * pulse, 0, TAU);
   ctx.fillStyle = 'rgba(216,54,47,.2)'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#d8362f'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(tx, ty, hrD * 0.4, 0, TAU);
+  ctx.beginPath(); ctx.arc(tx, ty, hrD * HERO.t.pz, 0, TAU);
   ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c98a00'; ctx.stroke();
   ctx.beginPath(); ctx.arc(tx, ty, 2.5, 0, TAU); ctx.fillStyle = '#d8362f'; ctx.fill();
 
