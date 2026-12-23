@@ -1420,17 +1420,17 @@ const HERO_DATA = {
     awardAll: 'うむ！ これで、ツボの展示も、できるではないか！', awardStamp: 'わっはっは！ 我輩は、ツボの名人であるぞ！' }
 };
 let HERO = HERO_DATA.saku;
-// ボンごとのトクセイ：spd=鍼の速さ hr=ツボの大きさ pz=大成功の広さ hearts=♥の数 wob=鍼のゆれ cb=コンボの加点 heal=ひと休みで回復する♥ free=ノーカウントのミス
-const TRAIT_BASE = { spd: 1, hr: 1, pz: .4, hearts: 3, wob: 1, cb: 20, heal: 1, free: 0 };
+// ボンごとのトクセイ：spd=鍼の速さ hr=ツボの大きさ pz=大成功の広さ hearts=♥の数 wob=鍼のゆれ cb=コンボの加点 heal=ひと休みで回復する♥ free=ノーカウントのミス pb=大成功のボーナス点
+const TRAIT_BASE = { spd: 1, hr: 1, pz: .4, hearts: 3, wob: 1, cb: 20, heal: 1, free: 0, pb: 0 };
 const TRAITS = {
   saku: { name: 'バランスがた', desc: 'くせのない、ふつうの鍼だよ。' },
   oko:  { name: 'せっかち', desc: '鍼がはやい。そのかわり、ツボが少し大きいよ。', spd: 1.15, hr: 1.15 },
   niko: { name: 'ノリノリ', desc: 'つづけて成功するほど、点がぐんとのびるよ。そのかわり、鍼が少しゆれるよ。', cb: 50, wob: 1.3 },
   hyoe: { name: 'のびのび', desc: '♥が1つ多いよ。そのかわり、大成功が少しむずかしいよ。', hearts: 4, pz: .32 },
-  mogu: { name: 'ぷるぷる', desc: 'ツボが大きいよ。そのかわり、鍼がぷるぷるゆれるよ。', hr: 1.2, wob: 1.6 },
+  mogu: { name: '食いしんぼう', desc: '大成功のたびに、+100点もらえるよ。そのかわり、ツボが少し小さいよ。', pb: 100, hr: .9 },
   nemu: { name: 'ねむねむ', desc: '鍼がゆっくり。ひと休みで♥が2つもどるよ。そのかわり、ツボが少し小さいよ。', spd: .8, heal: 2, hr: .9 },
   tere: { name: 'どきどき', desc: '♥は2つだけ。そのかわり、ツボが大きくて、大成功も出やすいよ。', hearts: 2, hr: 1.3, pz: .5 },
-  niji: { name: 'ひと呼吸', desc: 'さいしょのミスは、ノーカウント。そのかわり、鍼が少しはやいよ。', free: 1, spd: 1.1 }
+  niji: { name: 'ひらめき', desc: '大成功の円が広いよ。そのかわり、鍼がはやいよ。', pz: .5, spd: 1.2 }
 };
 Object.keys(HERO_DATA).forEach(id => { HERO_DATA[id].t = Object.assign({}, TRAIT_BASE, TRAITS[id]); HERO_DATA[id].trait = TRAITS[id]; });
 const BASE_CH = CHAPTERS.map(c => ({ line: c.line, win: c.win, ochi: c.ochi, img: c.img }));
@@ -1828,6 +1828,7 @@ function stopNeedle() {
     pts += (G.combo - 1) * HERO.t.cb;
     if (kind === 'good') G.good++;
     if (kind === 'perfect') { G.perfect++; G.pcombo++; if (G.pcombo >= 2) pts += Math.min(300, 100 * (G.pcombo - 1)); } else G.pcombo = 0;
+    if (kind === 'perfect') pts += HERO.t.pb;
     pts = Math.round(pts * diff().score);
     recordDex(st, kind === 'perfect');
     G.score += pts;
