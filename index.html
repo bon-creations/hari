@@ -1156,7 +1156,7 @@ function buildStory() {
     { img: chap.img, alt: 'つらそうな' + nm, cut: !hs || chap.img === IMG["images/bon1.png"], kind: 'narr', speaker: '',
       text: nm + 'は、朝から' + body + 'の調子がよくありません。\n\n' + H.s1, note: '', chap },
     { img: IMG["images/clinic.jpg"], alt: 'ひだまり鍼灸院', cut: false, kind: 'narr', speaker: '',
-      text: nm + 'は、ひだまり鍼灸院にかけこみました。\n\n鍼灸は、細い鍼をさしたり、もぐさで温めたりして、体のぐあいをととのえる治療。梵華で生まれ、梵本でも、長く受けつがれてきたそうです。\n\nさて、' + nm + 'の' + body + 'は、どうなるのでしょう？',
+      text: nm + 'は、ひだまり鍼灸院にかけこみました。\n\n鍼灸は、細い鍼をさしたり、もぐさで温めたりして、体のぐあいをととのえる治療。鍼は髪の毛くらい細くて、ひとりに一本ずつ新しいものを使います。梵華で生まれ、梵本でも、長く受けつがれてきたそうです。\n\nさて、' + nm + 'の' + body + 'は、どうなるのでしょう？',
       note: '※効果には個人差があり、すべての不調に効くわけではありません。' },
     { img: IMG["images/doc_full.png"], alt: 'よもぎを持ったよもぎボン', kind: 'doctor', cutdoc: true, speaker: 'よもぎボン',
       text: H.s3, note: '' }
@@ -1277,8 +1277,8 @@ const el = {
 const ctx = el.canvas.getContext('2d');
 /* ============ あそぶボン（さくしゃボン＋7人） ============ */
 /* ============ よもぎボンのほっぺ揉み ============ */
-const CHEEK_LINES = ['ほっぺのツボは、鍼もお灸もいらないの。手で、ふにふに〜。', 'ふにふに、ふにふに。ほっぺがゆるむと、体もゆるむよ〜。', 'ツボは、やさしく、やさしく〜。', 'ほら、いいお顔になったね〜。'];
-const CHEEK_LAST = 'ふふっ、揉まれ上手さんだね〜♪';
+const CHEEK_LINES = ['ほっぺのツボは、鍼もお灸もいらないの。手で、ふにふに〜。', '手をあたためて、「さわるね」。ぐるぐる、円をかくようにね〜。', 'つまんだり、引っぱったりはしないの。ゆっくり、ゆっくり〜。', 'ふにふに、ふにふに。ほっぺがゆるむと、体もゆるむよ〜。', 'ほら、ほんのり桃色。いいお顔になったね〜。'];
+const CHEEK_LAST = 'ふふっ、揉まれ上手さんだね〜♪ あとで、よもぎ茶をどうぞ。';
 let cheekN = 0;
 function resetCheek() { cheekN = 0; const t = document.getElementById('cheek-say'); if (t) t.textContent = 'ほっぺを、ふにふに〜って、タップしてみてね。'; }
 (function () {
@@ -1294,7 +1294,7 @@ function resetCheek() { cheekN = 0; const t = document.getElementById('cheek-say
   });
 })();
 const WHO_ORDER = ['saku', 'oko', 'niko', 'hyoe', 'mogu', 'nemu', 'tere', 'niji'];
-const DOC_LINE = 'いらっしゃい。さあ、ツボにそっと、鍼をさしますよ〜。ふーっと、ひと息ついてくださいね。';
+const DOC_LINE = 'いらっしゃい。あらあら、ふむふむ……。ゆっくり、ゆっくりね。鍼は髪の毛くらい細いから、ふーっと、ひと息ついてくださいね。';
 const HERO_DATA = {
   saku: { id: 'saku', name: 'さくしゃボン', color: '#7a8b3a', art: { hurt: 'images/stk_saku.webp', over: 'images/stk_saku.webp', clear: 'images/stk_saku.webp' }, pain: true,
     say: { spin: 'ドキドキ……！',
@@ -1860,7 +1860,7 @@ function beginStage(i, retry) {
   el.intro.style.animationDuration = dur + 's';
   el.intro.classList.remove('show'); void el.intro.offsetWidth; el.intro.classList.add('show');
   if (chapterStart) say(HERO.name, chap.line, true);
-  else say('よもぎボン', st.name + '（' + st.hint + '）に、そっと鍼をいれますよ〜', false);
+  else say('よもぎボン', st.name + '（' + st.hint + '）に、いま、ひとつ入れますよ〜。ゆっくり、ゆっくり', false);
   fxBon('fx-in', 600); restartAnim(docWrap, 'fx-in', 600);
   SFX.begin();
   later(() => {
@@ -1973,7 +1973,7 @@ function stopNeedle() {
 
   if (kind !== 'miss') {
     restartAnim(docWrap, 'fx-ok', 650);
-    later(() => { if (G.state === 'result') say('よもぎボン', ['おみごと〜！', 'いい鍼ですね〜', 'その調子、その調子〜'][Math.floor(Math.random() * 3)], false); }, 800);
+    later(() => { if (G.state === 'result') say('よもぎボン', ['いま、ひとつ入りました。おみごと〜！', 'ふむふむ、いい鍼ですね〜', 'あらあら、その調子、その調子〜'][Math.floor(Math.random() * 3)], false); }, 800);
   } else { restartAnim(docWrap, 'fx-in', 600); }
   later(() => {
     if (G.miss >= maxMiss()) return endGame(false);
@@ -1994,7 +1994,7 @@ function stopNeedle() {
         beginStage(next);
       }
     } else {
-      say('よもぎボン', 'もう一度、いきますよ〜。ふーっと、息をはいて〜', false);
+      say('よもぎボン', 'あらあら、だいじょうぶ。ゆっくり、ゆっくり。ふーっと、息をはいて〜', false);
       later(() => beginStage(G.stage, true), 700);
     }
   }, kind === 'miss' ? 1300 : 1500);
