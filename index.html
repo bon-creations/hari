@@ -557,6 +557,22 @@ body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
 .bgm-grid .sh{min-height:54px;font-size:19px;flex-direction:row;gap:6px}
 .bgm-grid .sh.on{outline:4px solid #fff;box-shadow:0 0 0 3px var(--brown-d),0 3px 0 rgba(0,0,0,.35)}
 .bgm-grid .sh.on::after{content:"✓";margin-left:6px}
+#btn-continue[hidden]{display:none}
+#screen-title .title-buttons{gap:8px}
+.set-card{max-height:88vh;overflow-y:auto}
+.set-row{display:flex;flex-direction:column;gap:4px;font-weight:700;color:var(--brown-d);font-size:16px}
+.set-row input[type=range]{width:100%;accent-color:#c0532a;height:28px}
+.set-h{font-weight:900;color:var(--brown-d);font-size:16px;margin-top:4px}
+.set-note{margin:0;font-size:12.5px;color:#8a6c52;line-height:1.5}
+#set-code{width:100%;box-sizing:border-box;border:3px solid var(--brown);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace;background:#fff;color:#3b2a1a;resize:vertical}
+#set-import-box{display:flex;flex-direction:column;gap:8px}
+#set-import-box[hidden]{display:none}
+.set-help{background:#fff3da;border:2px solid var(--brown);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.55;color:#3b2a1a}
+.set-help summary{font-weight:700;cursor:pointer;color:var(--brown-d)}
+.set-help p{margin:6px 0 0}
+#btn-pause{font-size:15px;letter-spacing:-2px;text-indent:-2px;color:#5a3b22}
+.hud .btn-bgm.icon-btn.small,.hud .btn-sound.icon-btn.small,.hud #btn-pause{position:static}
+#btn-continue{font-size:19px;letter-spacing:.03em;text-indent:0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -589,9 +605,10 @@ body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
         <div class="title-frame"><img data-img="images/title.jpg" alt="ボンちゃんの寝違え大騒動。首をおさえて痛がるさくしゃボン" width="1000" height="563"></div>
       </div>
       <div class="title-buttons">
+        <button id="btn-continue" class="btn btn-sub" type="button" hidden>つづきから</button>
         <button id="btn-start" class="btn btn-main" type="button">はじめる</button>
         <div class="title-row"><button id="btn-dex" class="btn btn-sub btn-mini" type="button">ツボ図鑑</button><button id="btn-help" class="btn btn-sub btn-mini" type="button">あそびかた</button></div>
-        <button id="btn-credits" class="btn btn-sub" type="button">作った人</button>
+        <div class="title-row"><button id="btn-settings" class="btn btn-sub btn-mini" type="button">せってい</button><button id="btn-credits" class="btn btn-sub btn-mini" type="button">作った人</button></div>
       </div>
       <p class="notice" role="note">※このゲームは、ボン界のおはなし（フィクション）です。実際の鍼灸治療では、このような方法で鍼をさすことはありません。鍼の使用やツボへの刺激を、まねしないでください。</p>
     </div>
@@ -652,6 +669,7 @@ body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
       <div class="hud-item"><small>スコア</small><b id="hud-score">0</b></div>
       <div class="hud-item"><small>ツボ</small><b id="hud-stage">1/5</b></div>
       <div class="hud-item"><small>ミス</small><b id="hud-hearts" class="hearts"></b></div>
+      <button id="btn-pause" class="icon-btn small" type="button" aria-label="一時停止">❚❚</button>
       <button class="btn-bgm icon-btn small" type="button" aria-label="BGMの切り替え">🎵</button>
       <button class="btn-sound icon-btn small" type="button" aria-label="効果音の切り替え">🔊</button>
     </div>
@@ -840,6 +858,42 @@ body.calm .award.on .award-card,body.calm .award.on .award-img{animation:none}
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 </div>
+<div class="share-sheet" id="pause-sheet" hidden role="dialog" aria-label="一時停止">
+  <div class="share-card">
+    <h3>一時停止中</h3>
+    <div class="share-grid bgm-grid">
+      <button class="sh sh-b2" id="pz-resume" type="button">▶ つづける</button>
+      <button class="sh sh-b1" id="pz-select" type="button">コースを えらびなおす</button>
+      <button class="sh sh-b3" id="pz-title" type="button">タイトルへ</button>
+    </div>
+    <p class="set-note">やめても、タイトルの「つづきから」で、このツボから再開できるよ。</p>
+  </div>
+</div>
+<div class="share-sheet" id="settings-sheet" hidden role="dialog" aria-label="せってい">
+  <div class="share-card set-card">
+    <h3>せってい</h3>
+    <label class="set-row">BGMの音量<input id="set-bgm" type="range" min="0" max="100" step="5"></label>
+    <label class="set-row">効果音の音量<input id="set-se" type="range" min="0" max="100" step="5"></label>
+    <button class="sh sh-b3" id="set-vib" type="button">📳 振動：オン</button>
+    <p class="set-note" id="vib-note">※iPhoneは、Safariの設定や機種によって振動しないことがあるよ。</p>
+    <div class="set-h">データの引きつぎ</div>
+    <div class="share-grid">
+      <button class="sh sh-copy" id="set-export" type="button">コードをコピー</button>
+      <button class="sh sh-copy" id="set-import-open" type="button">コードを読みこむ</button>
+    </div>
+    <div id="set-import-box" hidden>
+      <textarea id="set-code" rows="3" placeholder="コピーしたコードを、ここに貼りつけてね" aria-label="引きつぎコード"></textarea>
+      <button class="sh sh-b1" id="set-import" type="button">この内容で上書きする</button>
+    </div>
+    <p class="set-note">ベスト・図鑑・解放したボンを、コードでほかの端末へ移せるよ。読みこむと、いまのデータは上書きされるよ。</p>
+    <details class="set-help"><summary>📱 ホーム画面に追加する</summary>
+      <p><b>iPhone（Safari）</b>：画面の下の「共有」ボタン → 「ホーム画面に追加」→ 「追加」。</p>
+      <p><b>Android（Chrome）</b>：右上の「︙」→ 「ホーム画面に追加」（または「アプリをインストール」）。</p>
+      <p>ホーム画面から開くと、アドレスバーが消えて遊びやすいよ。</p>
+    </details>
+    <button class="btn btn-sub" id="settings-close" type="button">閉じる</button>
+  </div>
+</div>
 <div class="share-sheet" id="bgm-sheet" hidden role="dialog" aria-label="BGMをえらぶ">
   <div class="share-card">
     <h3>BGMをえらぶ</h3>
@@ -885,6 +939,8 @@ function show(name) {
   screens[name].scrollTop = 0;
   if (name === 'game') { resizeCanvas(); }
   if (name === 'select') refreshSelect();
+  if (name === 'title') updateContinue();
+  if (G.paused) { G.paused = false; document.getElementById('pause-sheet').hidden = true; }
   if (name === 'dex') renderDex();
   if (name === 'who') renderWho();
   if (name === 'title' || name === 'clear' || name === 'over' || name === 'dex') setTimeout(maybeAward, 900);
@@ -925,8 +981,10 @@ function audio() {
   if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
   return actx;
 }
+function seV() { return SAVE.seVol == null ? 1 : SAVE.seVol / 100; }
+function bgmV() { return (SAVE.bgmVol == null ? 50 : SAVE.bgmVol) / 100 * 0.8; }
 function tone(freq, dur, type, vol, delay, slide) {
-  if (muted) return;
+  if (muted || seV() <= 0) return;
   const c = audio(); if (!c) return;
   try {
     const t0 = c.currentTime + (delay || 0);
@@ -935,20 +993,20 @@ function tone(freq, dur, type, vol, delay, slide) {
     o.frequency.setValueAtTime(freq, t0);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (vol || 0.12) * seV()), t0 + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(c.destination);
     o.start(t0); o.stop(t0 + dur + 0.03);
   } catch (e) {}
 }
 function gong() {
-  if (muted) return;
+  if (muted || seV() <= 0) return;
   const c = audio(); if (!c) return;
   try {
     const t0 = c.currentTime;
     const master = c.createGain();
     master.gain.setValueAtTime(0.0001, t0);
-    master.gain.exponentialRampToValueAtTime(0.6, t0 + 0.012);
+    master.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.6 * seV()), t0 + 0.012);
     master.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
     master.connect(c.destination);
     // 銅鑼：不協和な倍音を重ね、叩いた直後だけ音程が少し下がる
@@ -1008,15 +1066,15 @@ if (!BGM_SRCS[SAVE.bgmKind]) SAVE.bgmKind = 'nigiyaka';
 const BGM_VOLUME = 0.4;
 const bgm = new Audio(BGM_SRCS[SAVE.bgmKind]);
 bgm.loop = true; bgm.preload = 'auto';
-let bgmWanted = false, bgmRouted = false;
+let bgmWanted = false, bgmRouted = false, bgmGainNode = null;
 function routeBgm() {
   // iOSでは audio.volume が効かないので、Web Audio の音量を通す
   if (bgmRouted) return;
   const c = audio(); bgmRouted = true;
   try {
     const src = c.createMediaElementSource(bgm), g = c.createGain();
-    g.gain.value = BGM_VOLUME; src.connect(g); g.connect(c.destination);
-  } catch (e) { bgm.volume = BGM_VOLUME; }
+    g.gain.value = bgmV(); bgmGainNode = g; src.connect(g); g.connect(c.destination);
+  } catch (e) { bgm.volume = Math.min(1, bgmV()); }
 }
 function updateBgm() {
   if (!bgmWanted) return;
@@ -1844,6 +1902,7 @@ function beginStage(i, retry) {
   const st = STAGES[i], chap = CHAPTERS[st.ch];
   const chapterStart = !retry && (i === RANGE.from || STAGES[i - 1].ch !== st.ch);
   G.stage = i; G.state = 'intro'; G.result = null; G.t = 0; G.trail = [];
+  saveProgress();
   G.motion = makeMotion(st);
   G.theta = rand(1.2, TAU - 1.2);
   el.stop.disabled = true;
@@ -1923,7 +1982,7 @@ function currentSpeed(st) {
 }
 
 function stopNeedle() {
-  if (G.state !== 'spin') return;
+  if (G.state !== 'spin' || G.paused) return;
   G.state = 'result';
   el.stop.disabled = true;
   SFX.stop();
@@ -1946,7 +2005,7 @@ function stopNeedle() {
     fxBon('fx-miss', 600); emote('💦');
     say(HERO.name, pick(HERO.say.miss), true);
     burst(px, py, 10, ['#9e9e9e', '#c9b99a'], 'dot');
-    later(() => SFX.miss(), 480);
+    buzz('miss'); later(() => SFX.miss(), 480);
   } else {
     G.combo++;
     let pts = kind === 'perfect' ? 300 : 100 + Math.round((1 - d / hr) * 100);
@@ -1962,12 +2021,12 @@ function stopNeedle() {
       const pc = G.pcombo;
       popup(pc >= 2 ? '大成功！×' + pc : '大成功！', 'perfect'); flash('gold'); fxBon('fx-big', 950); emote(pc >= 3 ? '🌟' : '✨');
       say(HERO.name, pc >= 3 ? pick(HERO.say.big) : pc === 2 ? HERO.say.again : pick(HERO.say.perfect), true);
-      burst(tx, ty, 26 + Math.min(40, pc * 10), ['#ffd23f', '#ff8fa3', '#ffffff', '#8fd3ff'], 'star'); later(() => SFX.perfect(), 480);
+      burst(tx, ty, 26 + Math.min(40, pc * 10), ['#ffd23f', '#ff8fa3', '#ffffff', '#8fd3ff'], 'star'); buzz('perfect'); later(() => SFX.perfect(), 480);
       if (pc >= 3) { burst(CX, CY, 24, ['#ffd23f', '#ffffff'], 'star'); later(() => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .22, 'triangle', .12, i * .07)), 700); }
     } else {
       popup('成功！', 'good'); fxBon('fx-ok', 650); emote('♪');
       say(HERO.name, pick(HERO.say.good), true);
-      burst(tx, ty, 14, ['#ffb15a', '#ff8fa3', '#fff3b0'], 'star'); later(() => SFX.good(), 480);
+      burst(tx, ty, 14, ['#ffb15a', '#ff8fa3', '#fff3b0'], 'star'); buzz('good'); later(() => SFX.good(), 480);
     }
   }
 
@@ -2001,7 +2060,7 @@ function stopNeedle() {
 }
 
 function endGame(win) {
-  resetCheek();
+  resetCheek(); SAVE.cont = null; save();
   G.state = 'end'; clearTimers(); el.stop.disabled = true;
   if (win) {
     SFX.clear();
@@ -2064,7 +2123,7 @@ function frame(now) {
   if (current !== 'game') { G.loop = 0; return; }
   const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now;
   G.clock += dt;
-  if (G.state === 'spin') {
+  if (G.state === 'spin' && !G.paused) {
     const st = STAGES[G.stage];
     G.t += dt;
     G.theta += st.dir * currentSpeed(st) * MOTION_SPEED[G.motion.type] * dt;
@@ -2366,7 +2425,84 @@ document.addEventListener('pointerdown', () => audio(), { once: true });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 // 画面が裏に回ったら一時停止的にタイマー基準をリセット
-document.addEventListener('visibilitychange', () => { G.last = performance.now(); });
+document.addEventListener('visibilitychange', () => { G.last = performance.now(); if (document.hidden) pauseGame(true); });
+
+
+/* ============ 便利機能：つづきから・一時停止・振動・音量・引きつぎ ============ */
+function saveProgress() {
+  SAVE.cont = { who: HERO.id, range: { from: RANGE.from, to: RANGE.to, chap: RANGE.chap }, stage: G.stage, score: G.score, miss: G.miss, perfect: G.perfect, good: G.good, combo: G.combo, pcombo: G.pcombo, free: G.free, diff: SAVE.diff };
+  save();
+}
+function updateContinue() {
+  const b = $('#btn-continue'), c = SAVE.cont;
+  const ok = c && c.range && STAGES[c.stage] && c.stage > c.range.from;
+  b.hidden = !ok;
+  if (ok) b.textContent = 'つづきから（' + (c.stage - c.range.from + 1) + '/' + (c.range.to - c.range.from + 1) + '）';
+}
+function resumeGame() {
+  const c = SAVE.cont; if (!c) return;
+  SFX.begin(); applyHero(c.who); RANGE = { from: c.range.from, to: c.range.to, chap: c.range.chap };
+  if (c.diff) SAVE.diff = c.diff;
+  clearTimers(); $('#chapter-card').classList.remove('on');
+  Object.assign(G, { score: c.score, miss: c.miss, perfect: c.perfect, good: c.good, combo: c.combo, pcombo: c.pcombo, free: c.free, parts: [], result: null, trail: [], paused: false });
+  show('game'); renderHud(); beginStage(c.stage, true);
+  G.last = performance.now(); if (!G.loop) G.loop = requestAnimationFrame(frame);
+}
+$('#btn-continue').addEventListener('click', resumeGame);
+updateContinue();
+function pauseGame(silent) {
+  if (current !== 'game' || G.state !== 'spin' || G.paused) { if (!silent) toast('いまは、止められないよ'); return; }
+  G.paused = true; el.stop.disabled = true; document.getElementById('pause-sheet').hidden = false;
+}
+function unpause() { G.paused = false; G.last = performance.now(); document.getElementById('pause-sheet').hidden = true; if (G.state === 'spin') el.stop.disabled = false; }
+$('#btn-pause').addEventListener('click', (e) => { e.stopPropagation(); SFX.tap(); pauseGame(); });
+$('#pz-resume').addEventListener('click', () => { SFX.tap(); unpause(); });
+$('#pz-select').addEventListener('click', () => { SFX.tap(); document.getElementById('pause-sheet').hidden = true; G.paused = false; backToSelect(); });
+$('#pz-title').addEventListener('click', () => { SFX.tap(); document.getElementById('pause-sheet').hidden = true; G.paused = false; backToTitle(); });
+// 振動（Androidは vibrate、iPhoneは 画面外のスイッチで軽く触覚）
+const hapEl = (() => { const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.appendChild(i); document.body.appendChild(l); return l; })();
+function buzz(kind) {
+  if (SAVE.vib === false) return;
+  const pat = { good: [20], perfect: [25, 40, 25], miss: [70, 50, 70] }[kind] || [15];
+  try {
+    if (navigator.vibrate) setTimeout(() => navigator.vibrate(pat), 380);
+    else { hapEl.click(); if (pat.length > 1) setTimeout(() => hapEl.click(), 110); }
+  } catch (e) {}
+}
+// せってい
+const setSheet = document.getElementById('settings-sheet');
+function refreshSettings() {
+  $('#set-bgm').value = SAVE.bgmVol == null ? 50 : SAVE.bgmVol; $('#set-se').value = SAVE.seVol == null ? 100 : SAVE.seVol;
+  $('#set-vib').textContent = '📳 振動：' + (SAVE.vib === false ? 'オフ' : 'オン');
+}
+$('#btn-settings').addEventListener('click', () => { SFX.tap(); refreshSettings(); $('#set-import-box').hidden = true; setSheet.hidden = false; });
+$('#settings-close').addEventListener('click', () => { SFX.tap(); setSheet.hidden = true; });
+setSheet.addEventListener('click', e => { if (e.target === setSheet) setSheet.hidden = true; });
+$('#set-bgm').addEventListener('input', e => { SAVE.bgmVol = +e.target.value; if (bgmGainNode) bgmGainNode.gain.value = bgmV(); else bgm.volume = Math.min(1, bgmV() || 0); });
+$('#set-bgm').addEventListener('change', () => save());
+$('#set-se').addEventListener('input', e => { SAVE.seVol = +e.target.value; });
+$('#set-se').addEventListener('change', () => { save(); SFX.tap(); });
+$('#set-vib').addEventListener('click', () => { SAVE.vib = SAVE.vib === false; save(); refreshSettings(); if (SAVE.vib !== false) { try { navigator.vibrate ? navigator.vibrate(30) : hapEl.click(); } catch (e) {} } });
+const CODE_HEAD = 'BONHARI1:';
+function makeCode() { const j = JSON.stringify(SAVE); return CODE_HEAD + btoa(unescape(encodeURIComponent(j))); }
+$('#set-export').addEventListener('click', () => {
+  SFX.tap(); const code = makeCode();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => toast('引きつぎコードをコピーしたよ'), () => { fallbackCopy(code); toast('引きつぎコードをコピーしたよ'); });
+  else { fallbackCopy(code); toast('引きつぎコードをコピーしたよ'); }
+});
+$('#set-import-open').addEventListener('click', () => { SFX.tap(); const b = $('#set-import-box'); b.hidden = !b.hidden; if (!b.hidden) $('#set-code').focus(); });
+let importArm = 0;
+$('#set-import').addEventListener('click', () => {
+  const t = $('#set-code').value.trim(), b = $('#set-import');
+  if (!importArm) { importArm = setTimeout(() => { importArm = 0; b.textContent = 'この内容で上書きする'; }, 4000); b.textContent = 'ほんとうに上書き？ もう一度タップ'; return; }
+  clearTimeout(importArm); importArm = 0; b.textContent = 'この内容で上書きする';
+  try {
+    if (t.indexOf(CODE_HEAD) !== 0) throw new Error('head');
+    const obj = JSON.parse(decodeURIComponent(escape(atob(t.slice(CODE_HEAD.length)))));
+    if (!obj || typeof obj !== 'object' || typeof obj.p !== 'object') throw new Error('shape');
+    obj.cont = null; localStorage.setItem(SAVE_KEY, JSON.stringify(obj)); toast('読みこんだよ！ もういちど開くね'); setTimeout(() => location.reload(), 900);
+  } catch (e) { toast('コードが読みとれなかったよ'); }
+});
 
 applyHero(SAVE.who);
 setTimeout(maybeAward, 1500);
